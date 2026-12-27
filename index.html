@@ -207,6 +207,9 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .wtabs button{font-size:14px;padding:8px 2px}
 .spw{width:64px;height:64px;margin:0 auto;border-radius:50%;overflow:hidden;background:#fff6dc;border:2px solid #2b2140;position:relative}
 .spw svg{position:absolute;width:130%;left:-15%;top:-4%}
+
+.exrow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 2px}.exrow button{border:2px solid #2b2140;border-radius:12px;background:#fff;font-weight:800;font-size:13px;padding:4px 8px;font-family:inherit;color:#2b2140}.exrow button.on{background:#ffe36e}
+.exrow{gap:4px}.exrow button{font-size:12px;padding:4px 6px}
 </style></head><body><div id="app"></div><script>
 /* ===== 髮型：月希、星綺共用 =====
    畫法：同一束頭髮的各個部分先一起描外框，再一起上色，
@@ -225,6 +228,7 @@ const LOBE={
  long:'M37 100 C30 150 32 210 40 258 C48 248 54 236 58 222 C58 180 58 130 58 98Z',
  wavy:'M37 100 C25 140 45 168 32 196 C24 222 44 236 38 258 C54 246 56 230 61 214 C53 194 64 168 58 98Z'};
 function hairLayers(style,H,cfg){
+ const side0=style==='sidetail';if(side0)style='long';
  const dy=cfg.dy||0,T=dy?`translate(0 ${dy})`:'',tie=cfg.tie;
  const g=s=>s?(T?`<g transform="${T}">${s}</g>`:s):'';
  const mir=s=>s+`<g transform="${HMIR}">${s}</g>`;
@@ -252,21 +256,28 @@ function hairLayers(style,H,cfg){
  if(style==='bob')side=hairMass([[cfg.base,H.d]]);
  if(style==='braid')side=[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="${44+i*2.6}" cy="${140+i*15}" rx="12" ry="10" fill="${H.t}" stroke="${INK}" stroke-width="3"/><path d="M${36+i*2.6} ${138+i*15} q8 6 16 0" fill="none" stroke="${H.d}" stroke-width="2"/>`).join('')
   +`<path d="M60 254 l4 12 4 -12" fill="${H.t}" stroke="${INK}" stroke-width="3"/>`+tieC(64,253);
+ if(side0)side+=hairMass([['M156 70 C204 70 214 140 190 188 C182 160 176 122 158 104Z',H.t]])+`<path d="M182 110 q8 30 2 62" fill="none" stroke="${H.d}" stroke-width="2.2"/>`+tieC(160,80);
  return {back,side:g(side),front};}
 
 /* 月希：瀏海和兩側頭髮畫成同一個輪廓 */
 const TZIG='L146 98 L142 108 L134 96 L126 106 L118 94 L110 104 L100 92 L90 104 L82 94 L74 106 L66 96 L58 108 L54 98';
-function tsukiHair(style){
+function wholeHair(style,ZIG){const TZIG=ZIG;
  if(style==='bob')return `M52 190 C36 186 30 160 32 130 C32 70 66 46 100 46 C134 46 168 70 168 130 C170 160 164 186 148 190 C142 190 140 184 144 178 C150 166 150 140 148 112 ${TZIG} L52 112 C50 140 50 166 56 178 C60 184 58 190 52 190Z`;
  if(style==='long')return `M40 258 C30 210 30 150 34 120 C38 66 68 46 100 46 C132 46 162 66 166 120 C170 150 170 210 160 258 C154 250 150 238 146 226 C148 190 150 150 148 112 ${TZIG} L52 112 C50 150 52 190 54 226 C50 238 46 250 40 258Z`;
  if(style==='wavy')return `M38 258 C46 240 26 230 32 206 C40 180 26 160 34 124 C38 66 68 46 100 46 C132 46 162 66 166 124 C174 160 160 180 168 206 C174 230 154 240 162 258 C150 248 146 236 146 222 C152 198 142 176 148 112 ${TZIG} L52 112 C58 176 48 198 54 222 C54 236 50 248 38 258Z`;
  return `M44 152 C34 142 32 120 38 100 C46 62 70 46 100 46 C130 46 154 62 162 100 C168 120 166 142 156 152 C152 142 150 126 148 112 ${TZIG} L52 112 C50 126 48 142 44 152Z`;}
+const tsukiHair=s=>wholeHair(s,TZIG);
+/* 星夏：彎彎的瀏海 */
+const HZIG='L152 110 C146 98 140 92 132 86 C134 98 126 108 120 112 C120 98 112 90 104 86 C100 100 86 108 74 110 C80 100 80 92 78 88 C66 96 58 102 52 108';
+const hoshikaHair=s=>wholeHair(s,HZIG);
 
 /* ===== 原創角色（漫畫風 SVG） ===== */
 const INK='#2b2140';
 const sv=(b,vb)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
 let GID=0;
 function eyes(x1,x2,y,iris,expr,s=1){
+ if(expr==='shy')return eyes(x1,x2,y,iris,'smile',s)+`<path d="M${x1-13} ${y-22}q8 -6 18 -1M${x2+13} ${y-22}q-8 -6 -18 -1" fill="none" stroke="${INK}" stroke-width="2.4"/>`+[x1-4,x2+4].map(x=>`<ellipse cx="${x}" cy="${y+19}" rx="12" ry="5.5" fill="#ff8fb0" opacity=".6"/><path d="M${x-6} ${y+21}l3 -5M${x} ${y+21}l3 -5M${x+6} ${y+21}l3 -5" stroke="#e8577b" stroke-width="1.6"/>`).join('');
+ if(expr==='wink')return eyes(x1,x1,y,iris,'smile',s)+`<path d="M${x2-11*s} ${y+2}q11 -12 22 0" fill="none" stroke="${INK}" stroke-width="3.4"/>`;
  const k='g'+(++GID);
  if(expr==='happy'||expr==='laugh')return `<path d="M${x1-11*s} ${y+2}q11 -12 22 0M${x2-11*s} ${y+2}q11 -12 22 0" fill="none" stroke="${INK}" stroke-width="3.4"/>`;
  if(expr==='calm')return [x1,x2].map(x=>`<path d="M${x-12} ${y-3}q12 -5 24 0" fill="none" stroke="${INK}" stroke-width="3.2"/><path d="M${x-11} ${y-2}q11 -2 22 0 v8q-11 7 -22 0z" fill="${iris}"/><ellipse cx="${x}" cy="${y+3}" rx="5" ry="4.4" fill="${INK}" opacity=".75"/><circle cx="${x+4}" cy="${y}" r="2.2" fill="#fff"/>`).join('');
@@ -276,6 +287,8 @@ function eyes(x1,x2,y,iris,expr,s=1){
   +(expr==='worry'?`<path d="M${x1-12} ${y-ry-2}l20 -5M${x2+12} ${y-ry-2}l-20 -5" stroke="${INK}" stroke-width="2.6"/>`:'');
 }
 function mouth(x,y,expr){
+ if(expr==='wink')expr='happy';
+ if(expr==='shy')return `<path d="M${x-6} ${y}q3 3 6 0q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
  return {smile:`<path d="M${x-6} ${y}q6 6 12 0" fill="none" stroke="${INK}" stroke-width="2.6"/>`,
   happy:`<path d="M${x-9} ${y-2}q9 14 18 0z" fill="#e8577b" stroke="${INK}" stroke-width="2.4"/>`,
   laugh:`<path d="M${x-10} ${y-3}q10 16 20 0z" fill="#e8577b" stroke="${INK}" stroke-width="2.4"/>`,
@@ -423,7 +436,7 @@ Object.assign(BG,{forest:'linear-gradient(#c9f2d9,#e8ffe9 55%,#b9e6a8)',dungeon:
 function clipArt(id,x,y,alt){
  const T=`transform="translate(${x} ${y})"`,s=`stroke="${INK}" stroke-width="2"`;
  if(id==='clipmoon')return `<path ${T} d="M0 -10 a12 12 0 1 0 6 20 a9 9 0 1 1 -6 -20z" fill="#ffe08a" ${s}/>`;
- if(id==='clipstar')return `<path ${T} d="M0 -10 l4 -9 4 9 9 2 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6z" fill="${alt?'#7fd8ff':'#ffd84d'}" ${s}/>`;
+ if(id==='clipstar')return `<path ${T} d="M0 -13 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="${alt?'#7fd8ff':'#ffd84d'}" ${s}/>`;
  if(id==='clipheart')return `<path ${T} d="M0 10 C-14 0 -10 -12 0 -5 C10 -12 14 0 0 10Z" fill="${alt?'#ff9fb8':'#ff5c8a'}" ${s}/>`;
  if(id==='clipflower')return `<g ${T}>${[0,72,144,216,288].map(a=>`<ellipse transform="rotate(${a})" cy="-7" rx="5" ry="7" fill="${alt?'#b9a2ff':'#fff'}" ${s}/>`).join('')}<circle r="4.5" fill="#ffd84d" ${s}/></g>`;
  if(id==='clipnote')return `<g ${T}><path d="M-2 6 V-12 L10 -15 V3" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="-6" cy="7" rx="6" ry="4.5" fill="${alt?'#7fd8ff':'#7c3aed'}" ${s}/><ellipse cx="6" cy="4" rx="6" ry="4.5" fill="${alt?'#7fd8ff':'#7c3aed'}" ${s}/></g>`;
@@ -434,8 +447,6 @@ function eyewear(id,x1,x2,y){
  const br=(c,w)=>`<path d="M${(x1+x2)/2-4} ${y-2} q4 -4 8 0 M${x1-18} ${y-4} l-14 -4 M${x2+18} ${y-4} l14 -4" fill="none" stroke="${c}" stroke-width="${w}"/>`;
  if(id==='eyeround')return `<g fill="#ffffff22" stroke="#4a3a6a" stroke-width="3.2"><circle cx="${x1}" cy="${y}" r="18"/><circle cx="${x2}" cy="${y}" r="18"/></g>${br('#4a3a6a',3)}`;
  if(id==='eyered')return `<g fill="#ffffff22" stroke="#e6304f" stroke-width="3.4"><rect x="${x1-18}" y="${y-14}" width="36" height="28" rx="7"/><rect x="${x2-18}" y="${y-14}" width="36" height="28" rx="7"/></g>${br('#e6304f',3)}`;
- const star=x=>`<path transform="translate(${x} ${y+2}) scale(1.9)" d="M0 -10 l3 6.5 7 1 -5 5 1.2 7 -6.2 -3.3 -6.2 3.3 1.2 -7 -5 -5 7 -1z" fill="#ffd84d55" stroke="#e8a800" stroke-width="1.6"/>`;
- if(id==='eyestar')return star(x1)+star(x2)+br('#e8a800',3);
  const heart=x=>`<path transform="translate(${x} ${y})" d="M0 16 C-26 0 -18 -20 0 -9 C18 -20 26 0 0 16Z" fill="#ff8fb855" stroke="#ff5c8a" stroke-width="3.2"/>`;
  if(id==='eyeheart')return heart(x1)+heart(x2)+br('#ff5c8a',3);
  if(id==='eyeshades')return `<g fill="#2b2140" stroke="${INK}" stroke-width="2.6"><path d="M${x1-20} ${y-10} h40 l-4 16 c-2 8 -28 8 -32 0z"/><path d="M${x2-20} ${y-10} h40 l-4 16 c-2 8 -28 8 -32 0z"/></g><path d="M${x1-14} ${y-6} l8 0" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M${x2-14} ${y-6} l8 0" stroke="#fff" stroke-width="3" opacity=".7"/>${br(INK,3)}`;
@@ -443,7 +454,7 @@ function eyewear(id,x1,x2,y){
  return '';}
 const ACC2={
  clipmoon:{n:'月亮髮夾',s:'clip'},clipstar:{n:'星星髮夾',s:'clip'},clipheart:{n:'愛心髮夾',s:'clip'},clipflower:{n:'小花髮夾',s:'clip'},clipnote:{n:'音符髮夾',s:'clip'},clipcrown:{n:'小皇冠髮夾',s:'clip'},
- eyeround:{n:'圓框眼鏡',s:'eyes'},eyered:{n:'紅框方眼鏡',s:'eyes'},eyestar:{n:'星星眼鏡',s:'eyes'},eyeheart:{n:'愛心眼鏡',s:'eyes'},eyeshades:{n:'酷酷墨鏡',s:'eyes'},eyemono:{n:'偵探單眼鏡',s:'eyes'}};
+ eyeround:{n:'圓框眼鏡',s:'eyes'},eyered:{n:'紅框方眼鏡',s:'eyes'},eyeheart:{n:'愛心眼鏡',s:'eyes'},eyeshades:{n:'酷酷墨鏡',s:'eyes'},eyemono:{n:'偵探單眼鏡',s:'eyes'}};
 Object.keys(ACC2).forEach(k=>{const a=ACC2[k];a.g=a.s==='clip'?clipArt(k,50,50):eyewear(k,78,122,50);a.v=a.s==='clip'?'32 32 36 36':'36 22 128 56';});
 /* 髮夾、眼鏡有預設值；拿下時存成 none */
 function accGet(L,slot,def){const A=(L&&L.acc)||{};return A[slot]===undefined||A[slot]===''?def:A[slot];}
@@ -538,7 +549,7 @@ function tsuki(expr='smile',pose=''){
  ${eyewear(accGet(L,'eyes','eyeround'),78,122,138)}
  ${HS.front}
  ${clipArt(accGet(L,'clip','clipmoon'),58,80)}
- ${decoSVG(O.deco)}${accSVG(L,'head')}
+ ${L.acc&&L.acc.clip&&O.deco!=='crown'?'':decoSVG(O.deco)}${accSVG(L,'head')}
  ${arm}`,'0 0 220 262');
 }
 CH.y=tsuki;CHN.y='月希';
@@ -1002,10 +1013,11 @@ function lvUp(l){SND.win();const L=LVS[l];const ov=document.createElement('div')
 /* ===== 更衣室 ===== */
 let WT='outfit',WBACK=null;
 function wardrobe(fromLv){if(fromLv&&!WBACK)WBACK=app().innerHTML;else if(!fromLv)WBACK=null;drawWard();}
+let PEXP='laugh';
 function drawWard(){S.look.acc=S.look.acc||{};const L=S.look,lists={style:Object.keys(STYLES),outfit:Object.keys(OUTFITS),hair:Object.keys(HAIRS),circle:Object.keys(CIRCLES),acc:Object.keys(ACCS).sort((a,b)=>Object.keys(ASLOT).indexOf(ACCS[a].s)-Object.keys(ASLOT).indexOf(ACCS[b].s))};
  app().innerHTML=`<div class="top"><button class="go w sm" onclick="wardClose()">◀ ${WBACK?'回到冒險':'回去'}</button><b>更衣室</b><span></span></div>
  ${lvBar()}
- ${WT==='circle'?`<div class="cview"><svg viewBox="-62 -62 124 124">${circleArt(L.circle)}</svg><p><b>${CIRCLES[L.circle].n}</b>${esc(CIRCLES[L.circle].s)}</p></div>`:`<div class="stagev"><svg class="spinc" viewBox="-60 -60 120 120">${circleArt(L.circle)}</svg><div class="sv2">${tsuki('happy','glass')}</div></div>`}
+ ${WT==='circle'?`<div class="cview"><svg viewBox="-62 -62 124 124">${circleArt(L.circle)}</svg><p><b>${CIRCLES[L.circle].n}</b>${esc(CIRCLES[L.circle].s)}</p></div>`:`<div class="stagev"><svg class="spinc" viewBox="-60 -60 120 120">${circleArt(L.circle)}</svg><div class="sv2">${tsuki(PEXP,'glass')}</div></div>${WT!=='circle'||true?`<div class="exrow">${[['smile','微笑'],['laugh','開心'],['cool','酷酷'],['wink','眨眼'],['shy','靦腆的笑']].map(([k,n])=>`<button class="${PEXP===k?'on':''}" onclick="PEXP='${k}';drawWard()">${n}</button>`).join('')}</div>`:''}`}
  <div class="wtabs">${[['outfit','服裝'],['acc','配件'],['style','髮型'],['hair','髮色'],['circle','文字陣']].map(([k,n])=>`<button class="${WT===k?'on':''}" onclick="WT='${k}';drawWard()">${n}</button>`).join('')}</div>
  ${WT==='acc'?`<p class="wtip">髮夾、眼鏡、頭飾、頸飾、背飾，每一種各可以戴一件，可以疊在任何服裝上！${['head','neck','back'].some(k=>L.acc[k])?' <button class="go w sm" onclick="S.look.acc={clip:S.look.acc.clip,eyes:S.look.acc.eyes};save();drawWard()">頭飾頸飾背飾全部拿下</button>':''}</p>`:''}<div class="witems">${lists[WT].map(id=>{const ok=owned(WT,id),on=WT==='acc'?accCur(ACCS[id].s)===id:L[WT]===id;const pic=WT==='style'?`<div class="spw">${stylePrev(id)}</div>`:WT==='acc'?`<svg class="asw" viewBox="${ACCS[id].v||{head:'20 0 160 130',neck:'50 180 100 80',back:'0 150 220 112'}[ACCS[id].s]}">${ACCS[id].g}</svg>`:WT==='circle'?`<svg viewBox="-62 -62 124 124">${circleArt(id)}</svg>`:WT==='hair'?`<i class="hsw" style="background:linear-gradient(${HAIRS[id].c},${HAIRS[id].d})"></i>`:`<i class="osw" style="background:${OUTFITS[id].rainbow?'linear-gradient(90deg,#ff9fb8,#ffe08a,#a8ecd0,#b9a2ff)':OUTFITS[id].jk}"><em style="background:${OUTFITS[id].rb}"></em></i>`;
   return `<button class="wi ${on?'on':''} ${ok?'':'lk'}" ${ok?(WT==='acc'?`onclick="accToggle('${id}')"`:`onclick="S.look.${WT}='${id}';save();SND.tap();drawWard()"`):''}>${pic}${WT==='acc'?`<em class="aslot">${ASLOT[ACCS[id].s]}</em>`:''}<b>${ITEMN[WT](id).replace('頭髮','')}</b><small>${ok?(on?(WT==='acc'?'戴著中（點我拿下）':'穿著中'):(WT==='acc'?'點我戴上':'點我換上')):unlockLv(WT,id)<0?(trialOf(WT,id)?`${TRIALS[trialOf(WT,id)].n}獎勵`:`第${lessonOf(WT,id)}課過關獎勵`):`Lv.${unlockLv(WT,id)+1} 解鎖`}</small></button>`;}).join('')}</div>`;}
@@ -1242,7 +1254,7 @@ Object.assign(CIRCLES,{
  twin:{n:'雙王國陣',c:'#7c3aed',ic:'crown',v:'文字與數學',zy:'ㄕㄨㄤ ㄨㄤˊ ㄍㄨㄛˊ ㄓㄣˋ',s:'文字和數學的魔法，在彩虹橋上相遇'}});
 LVS.push({xp:2800,t:'王國書寫大師',u:[['hair','ember']]},{xp:3400,t:'墨蟲剋星',u:[['hair','lake'],['circle','ink']]},{xp:4100,t:'文字守護騎士',u:[['outfit','scholar']]},{xp:4900,t:'文字王國的傳奇',u:[]});
 const TREW={1:[['outfit','academy'],['acc','bag'],['circle','friend']],2:[['outfit','forest'],['acc','wreath'],['circle','calm']],3:[['outfit','harbor'],['acc','pearl'],['circle','portrait']],4:[['outfit','savanna'],['acc','scope'],['circle','wild']],5:[['outfit','twin'],['acc','crown'],['acc','angel'],['hair','night'],['circle','twin']]};
-LVS[2].u.push(['acc','bowtie']);LVS[5].u.push(['acc','starcape']);LVS[1].u.push(['style','pony']);LVS[1].u.push(['acc','clipheart']);LVS[3].u.push(['acc','eyestar']);LVS[4].u.push(['acc','clipflower']);LVS[6].u.push(['acc','eyeheart']);LVS[8].u.push(['acc','clipnote']);LVS[9].u.push(['acc','eyered']);LVS[10].u.push(['acc','eyeshades']);LVS[11].u.push(['acc','clipcrown']);LVS[3].u.push(['style','braid']);LVS[5].u.push(['style','buns']);LVS[7].u.push(['style','wavy']);LVS[9].u.push(['style','hightwin']);
+LVS[2].u.push(['acc','bowtie']);LVS[5].u.push(['acc','starcape']);LVS[1].u.push(['style','pony']);LVS[1].u.push(['acc','clipheart']);LVS[4].u.push(['acc','clipflower']);LVS[6].u.push(['acc','eyeheart']);LVS[8].u.push(['acc','clipnote']);LVS[9].u.push(['acc','eyered']);LVS[10].u.push(['acc','eyeshades']);LVS[11].u.push(['acc','clipcrown']);LVS[3].u.push(['style','braid']);LVS[5].u.push(['style','buns']);LVS[7].u.push(['style','wavy']);LVS[9].u.push(['style','hightwin']);
 const trialOf=(kind,id)=>{for(const k in TREW)if(TREW[k].some(([a,b])=>a===kind&&b===id))return +k;return 0;};
 /* ===== 王城總複習 ===== */
 const TRIALS={
