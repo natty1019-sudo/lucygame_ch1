@@ -256,7 +256,7 @@ function hairLayers(style,H,cfg){
  if(style==='bob')side=hairMass([[cfg.base,H.d]]);
  if(style==='braid')side=[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="${44+i*2.6}" cy="${140+i*15}" rx="12" ry="10" fill="${H.t}" stroke="${INK}" stroke-width="3"/><path d="M${36+i*2.6} ${138+i*15} q8 6 16 0" fill="none" stroke="${H.d}" stroke-width="2"/>`).join('')
   +`<path d="M60 254 l4 12 4 -12" fill="${H.t}" stroke="${INK}" stroke-width="3"/>`+tieC(64,253);
- if(side0)side+=hairMass([['M156 70 C204 70 214 140 190 188 C182 160 176 122 158 104Z',H.t]])+`<path d="M182 110 q8 30 2 62" fill="none" stroke="${H.d}" stroke-width="2.2"/>`+tieC(160,80);
+ if(side0)side+=hairMass([['M156 70 C204 70 214 140 190 188 C182 160 176 122 158 104Z',H.t]])+`<path d="M182 110 q8 30 2 62" fill="none" stroke="${H.d}" stroke-width="2.2"/>`+(cfg.hideTie?'':tieC(160,80));
  return {back,side:g(side),front};}
 
 /* 月希：瀏海和兩側頭髮畫成同一個輪廓 */
@@ -459,6 +459,10 @@ Object.keys(ACC2).forEach(k=>{const a=ACC2[k];a.g=a.s==='clip'?clipArt(k,50,50):
 /* 髮夾、眼鏡有預設值；拿下時存成 none */
 function accGet(L,slot,def){const A=(L&&L.acc)||{};return A[slot]===undefined||A[slot]===''?def:A[slot];}
 
+/* 頭飾在頭的哪一邊：避免和髮夾、衣服附的頭飾疊在一起 */
+function headSide(L){const h=L&&L.acc&&L.acc.head;if(!h||h==='none'||typeof ACCS==='undefined'||!ACCS[h])return '';const m=/translate\((\d+)/.exec(ACCS[h].g||'');if(!m)return 'T';const x=+m[1];return x>115?'R':x<85?'L':'T';}
+function showDeco(L,O){/* 戴了頭飾或自己選了髮夾，就不顯示衣服附的頭飾 */const a=L.acc||{};return !((a.clip&&a.clip!=='none')||(a.head&&a.head!=='none'));}
+
 /* ===== 文字王國篇新角色 ===== */
 /* 墨音：文字王國的見習書寫魔導師 */
 function mone(expr='smile',pose=''){
@@ -548,8 +552,8 @@ function tsuki(expr='smile',pose=''){
  ${mouth(100,166,e)}
  ${eyewear(accGet(L,'eyes','eyeround'),78,122,138)}
  ${HS.front}
- ${clipArt(accGet(L,'clip','clipmoon'),58,80)}
- ${L.acc&&L.acc.clip&&O.deco!=='crown'?'':decoSVG(O.deco)}${accSVG(L,'head')}
+ ${headSide(L)==='L'?clipArt(accGet(L,'clip','clipmoon'),142,80):clipArt(accGet(L,'clip','clipmoon'),58,80)}
+ ${showDeco(L,O)?decoSVG(O.deco):''}${accSVG(L,'head')}
  ${arm}`,'0 0 220 262');
 }
 CH.y=tsuki;CHN.y='月希';
